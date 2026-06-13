@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyDo — Smart Task Manager</title>
+  <meta name="description" content="EasyDo is a premium, elegant task manager to help you stay organized, focused, and productive every day." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════ LOGIN PAGE ══════════════════ -->
+  <div id="login-page" class="login-page">
+    <div class="login-bg">
+      <div class="login-orb orb-1"></div>
+      <div class="login-orb orb-2"></div>
+      <div class="login-orb orb-3"></div>
+    </div>
+
+    <div class="login-card glass-card">
+      <div class="login-logo">
+        <div class="logo-icon">✓</div>
+        <span class="logo-text">EasyDo</span>
+      </div>
+      <p class="login-tagline">Your tasks, beautifully organized.</p>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <span class="input-icon">👤</span>
+          <input type="text" id="login-username" placeholder="Username" required autocomplete="username" />
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password" />
+          <button type="button" class="eye-btn" onclick="togglePassword('login-password', this)">👁</button>
+        </div>
+        <div class="forgot-row">
+          <a href="#" class="forgot-link" onclick="showForgotModal()">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">
+          <span>Sign In</span>
+        </button>
+        <div class="error-msg" id="login-error"></div>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="auth-form hidden" onsubmit="handleSignup(event)">
+        <div class="input-group">
+          <span class="input-icon">✏️</span>
+          <input type="text" id="signup-name" placeholder="Full Name" required />
+        </div>
+        <div class="input-group">
+          <span class="input-icon">👤</span>
+          <input type="text" id="signup-username" placeholder="Username" required autocomplete="username" />
+        </div>
+        <div class="input-group">
+          <span class="input-icon">📧</span>
+          <input type="email" id="signup-email" placeholder="Email Address" required />
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="signup-password" placeholder="Password" required autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="togglePassword('signup-password', this)">👁</button>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="signup-confirm" placeholder="Confirm Password" required />
+        </div>
+        <button type="submit" class="btn-primary" id="signup-btn">
+          <span>Create Account</span>
+        </button>
+        <div class="error-msg" id="signup-error"></div>
+      </form>
+
+      <div class="divider"><span>or continue with</span></div>
+
+      <button class="btn-google" onclick="handleGoogleLogin()">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Sign in with Google
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ MAIN APP ══════════════════ -->
+  <div id="app" class="app hidden">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="logo-icon small">✓</div>
+          <span class="logo-text">EasyDo</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Collapse sidebar">‹</button>
+      </div>
+
+      <div class="user-welcome-card">
+        <div class="user-avatar-sidebar" id="sidebar-avatar" onclick="openSection('settings')">
+          <img id="sidebar-avatar-img" src="" alt="Avatar" style="display:none" />
+          <span id="sidebar-avatar-initial">K</span>
+        </div>
+        <div class="user-info">
+          <span class="welcome-label">Welcome back,</span>
+          <span class="user-display-name" id="sidebar-username">User</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">MAIN</div>
+        <a class="nav-item active" id="nav-dashboard" onclick="openSection('dashboard')">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" id="nav-all-tasks" onclick="openSection('all-tasks')">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">All Tasks</span>
+          <span class="nav-badge" id="badge-all">0</span>
+        </a>
+        <a class="nav-item" id="nav-today" onclick="openSection('today')">
+          <span class="nav-icon">☀️</span>
+          <span class="nav-label">Today's Tasks</span>
+          <span class="nav-badge urgent" id="badge-today">0</span>
+        </a>
+        <a class="nav-item" id="nav-priority" onclick="openSection('priority')">
+          <span class="nav-icon">⭐</span>
+          <span class="nav-label">Priority</span>
+          <span class="nav-badge gold" id="badge-priority">0</span>
+        </a>
+        <a class="nav-item" id="nav-completed" onclick="openSection('completed')">
+          <span class="nav-icon">✅</span>
+          <span class="nav-label">Completed</span>
+          <span class="nav-badge green" id="badge-completed">0</span>
+        </a>
+
+        <div class="nav-section-label">TOOLS</div>
+        <a class="nav-item" id="nav-calendar" onclick="openSection('calendar')">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">Calendar</span>
+        </a>
+        <a class="nav-item" id="nav-add-task" onclick="openAddTaskModal()">
+          <span class="nav-icon">➕</span>
+          <span class="nav-label">Add Task</span>
+        </a>
+
+        <div class="nav-section-label">ACCOUNT</div>
+        <a class="nav-item" id="nav-settings" onclick="openSection('settings')">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Settings</span>
+        </a>
+        <a class="nav-item logout-item" onclick="handleLogout()">
+          <span class="nav-icon">🚪</span>
+          <span class="nav-label">Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="main-content" id="main-content">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+          <div class="topbar-brand">
+            <div class="logo-icon tiny">✓</div>
+            <h1 class="topbar-title">EasyDo</h1>
+          </div>
+        </div>
+        <div class="topbar-center">
+          <div class="date-display" id="date-display">
+            <span class="day-name" id="day-name">Saturday</span>
+            <span class="date-full" id="date-full">June 13, 2026</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" onclick="openAddTaskModal()" title="Quick add task" id="quick-add-btn">
+            <span>+</span> Quick Add
+          </button>
+          <div class="topbar-avatar" onclick="openSection('settings')" title="Profile settings" id="topbar-avatar">
+            <img id="topbar-avatar-img" src="" alt="Avatar" style="display:none" />
+            <span id="topbar-avatar-initial">K</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION: DASHBOARD -->
+      <section class="content-section" id="section-dashboard">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Dashboard</h2>
+            <p class="section-subtitle" id="dashboard-greeting">Good morning! Ready to conquer today?</p>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card" onclick="openSection('all-tasks')">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-total">0</div>
+              <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-ring"></div>
+          </div>
+          <div class="stat-card today-stat" onclick="openSection('today')">
+            <div class="stat-icon">☀️</div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-today">0</div>
+              <div class="stat-label">Today's Tasks</div>
+            </div>
+            <div class="stat-ring"></div>
+          </div>
+          <div class="stat-card priority-stat" onclick="openSection('priority')">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-priority">0</div>
+              <div class="stat-label">Priority Tasks</div>
+            </div>
+            <div class="stat-ring"></div>
+          </div>
+          <div class="stat-card completed-stat" onclick="openSection('completed')">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-completed">0</div>
+              <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-ring"></div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-card glass-card">
+          <div class="progress-header">
+            <span class="progress-label">Overall Completion</span>
+            <span class="progress-percent" id="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
+          </div>
+          <div class="progress-sub" id="progress-sub">0 of 0 tasks completed</div>
+        </div>
+
+        <!-- Recent Tasks -->
+        <div class="recent-tasks-section">
+          <div class="section-header-row">
+            <h3 class="subsection-title">Recent Tasks</h3>
+            <button class="btn-link" onclick="openSection('all-tasks')">View All →</button>
+          </div>
+          <div class="task-list" id="dashboard-task-list">
+            <div class="empty-state" id="dashboard-empty">
+              <div class="empty-icon">📝</div>
+              <div class="empty-title">No tasks yet!</div>
+              <div class="empty-desc">Start by adding your first task.</div>
+              <button class="btn-primary small" onclick="openAddTaskModal()">+ Add Task</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: ALL TASKS -->
+      <section class="content-section hidden" id="section-all-tasks">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">All Tasks</h2>
+            <p class="section-subtitle">Manage and track all your tasks</p>
+          </div>
+          <button class="btn-primary" onclick="openAddTaskModal()">+ Add Task</button>
+        </div>
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="search-tasks" placeholder="Search tasks..." oninput="filterTasks()" />
+          </div>
+          <select class="filter-select" id="filter-category" onchange="filterTasks()">
+            <option value="">All Categories</option>
+            <option value="personal">Personal</option>
+            <option value="work">Work</option>
+            <option value="health">Health</option>
+            <option value="shopping">Shopping</option>
+            <option value="study">Study</option>
+            <option value="other">Other</option>
+          </select>
+          <select class="filter-select" id="filter-priority" onchange="filterTasks()">
+            <option value="">All Priorities</option>
+            <option value="high">⭐ High Priority</option>
+            <option value="normal">Normal</option>
+          </select>
+          <select class="filter-select" id="filter-sort" onchange="filterTasks()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="due">Due Date</option>
+            <option value="priority">Priority First</option>
+          </select>
+        </div>
+        <div class="task-list" id="all-task-list">
+          <div class="empty-state" id="all-tasks-empty">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">No tasks found</div>
+            <div class="empty-desc">Try adjusting filters or add a new task.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: TODAY'S TASKS -->
+      <section class="content-section hidden" id="section-today">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Today's Tasks</h2>
+            <p class="section-subtitle" id="today-subtitle">Tasks due today</p>
+          </div>
+          <button class="btn-primary" onclick="openAddTaskModal()">+ Add Task</button>
+        </div>
+        <div class="task-list" id="today-task-list">
+          <div class="empty-state" id="today-empty">
+            <div class="empty-icon">☀️</div>
+            <div class="empty-title">No tasks for today!</div>
+            <div class="empty-desc">You're all caught up. Enjoy your day!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: PRIORITY TASKS -->
+      <section class="content-section hidden" id="section-priority">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Priority Tasks</h2>
+            <p class="section-subtitle">Tasks marked as high priority</p>
+          </div>
+          <button class="btn-primary" onclick="openAddTaskModal()">+ Add Task</button>
+        </div>
+        <div class="task-list" id="priority-task-list">
+          <div class="empty-state" id="priority-empty">
+            <div class="empty-icon">⭐</div>
+            <div class="empty-title">No priority tasks</div>
+            <div class="empty-desc">Star a task to mark it as high priority.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: COMPLETED TASKS -->
+      <section class="content-section hidden" id="section-completed">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Completed Tasks</h2>
+            <p class="section-subtitle">Tasks you've successfully finished</p>
+          </div>
+          <button class="btn-danger" onclick="clearCompleted()" id="clear-completed-btn">🗑 Clear All</button>
+        </div>
+        <div class="task-list" id="completed-task-list">
+          <div class="empty-state" id="completed-empty">
+            <div class="empty-icon">✅</div>
+            <div class="empty-title">No completed tasks yet</div>
+            <div class="empty-desc">Complete a task to see it here.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: CALENDAR -->
+      <section class="content-section hidden" id="section-calendar">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Calendar</h2>
+            <p class="section-subtitle">View tasks by date</p>
+          </div>
+        </div>
+        <div class="calendar-container glass-card">
+          <div class="calendar-header">
+            <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+            <div class="cal-month-year" id="cal-month-year">June 2026</div>
+            <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+          </div>
+          <div class="calendar-grid-header">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+        <div class="calendar-tasks-panel">
+          <h3 class="subsection-title" id="cal-selected-date-label">Select a date to view tasks</h3>
+          <div class="task-list" id="calendar-task-list">
+            <div class="empty-state" id="calendar-empty">
+              <div class="empty-icon">📅</div>
+              <div class="empty-title">No tasks for this date</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: SETTINGS -->
+      <section class="content-section hidden" id="section-settings">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Settings</h2>
+            <p class="section-subtitle">Customize your EasyDo experience</p>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <!-- Settings sidebar tabs -->
+          <div class="settings-tabs">
+            <button class="settings-tab active" onclick="openSettingsTab('profile', this)">
+              <span>👤</span> Profile
+            </button>
+            <button class="settings-tab" onclick="openSettingsTab('appearance', this)">
+              <span>🎨</span> Appearance
+            </button>
+            <button class="settings-tab" onclick="openSettingsTab('security', this)">
+              <span>🔐</span> Security
+            </button>
+            <button class="settings-tab" onclick="openSettingsTab('privacy', this)">
+              <span>🛡️</span> Privacy
+            </button>
+            <button class="settings-tab" onclick="openSettingsTab('notifications', this)">
+              <span>🔔</span> Notifications
+            </button>
+            <button class="settings-tab" onclick="openSettingsTab('about', this)">
+              <span>ℹ️</span> About
+            </button>
+          </div>
+
+          <!-- Settings content panels -->
+          <div class="settings-content">
+
+            <!-- Profile Panel -->
+            <div class="settings-panel" id="settings-profile">
+              <h3 class="settings-panel-title">Profile Settings</h3>
+
+              <div class="profile-photo-section">
+                <div class="profile-photo-wrap">
+                  <div class="profile-photo-circle" id="settings-avatar">
+                    <img id="settings-avatar-img" src="" alt="Profile" style="display:none" />
+                    <span id="settings-avatar-initial">K</span>
+                  </div>
+                  <div class="profile-photo-overlay" onclick="document.getElementById('photo-upload').click()">
+                    <span>📷</span>
+                  </div>
+                </div>
+                <input type="file" id="photo-upload" accept="image/*" onchange="handlePhotoUpload(event)" style="display:none" />
+                <div class="photo-actions">
+                  <button class="btn-secondary small" onclick="document.getElementById('photo-upload').click()">Upload Photo</button>
+                  <button class="btn-danger small" onclick="removePhoto()">Remove</button>
+                </div>
+              </div>
+
+              <div class="settings-form">
+                <div class="settings-field">
+                  <label>Full Name</label>
+                  <input type="text" id="profile-name" class="settings-input" placeholder="Your full name" />
+                </div>
+                <div class="settings-field">
+                  <label>Username</label>
+                  <input type="text" id="profile-username" class="settings-input" placeholder="Username" />
+                </div>
+                <div class="settings-field">
+                  <label>Email</label>
+                  <input type="email" id="profile-email" class="settings-input" placeholder="Email address" />
+                </div>
+                <div class="settings-field">
+                  <label>Bio</label>
+                  <textarea id="profile-bio" class="settings-input" rows="3" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+                <div class="success-msg hidden" id="profile-success">✅ Profile saved successfully!</div>
+              </div>
+            </div>
+
+            <!-- Appearance Panel -->
+            <div class="settings-panel hidden" id="settings-appearance">
+              <h3 class="settings-panel-title">Appearance & Themes</h3>
+              <p class="settings-desc">Choose a theme that matches your style.</p>
+              <div class="theme-grid">
+                <div class="theme-card active" data-theme="dark-midnight" onclick="setTheme('dark-midnight', this)">
+                  <div class="theme-preview midnight-preview">
+                    <div class="preview-sidebar"></div>
+                    <div class="preview-content">
+                      <div class="preview-bar"></div>
+                      <div class="preview-card"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Dark Midnight</span>
+                    <span class="theme-desc">Deep navy with gold accents</span>
+                  </div>
+                  <div class="theme-check">✓</div>
+                </div>
+                <div class="theme-card" data-theme="ocean-blue" onclick="setTheme('ocean-blue', this)">
+                  <div class="theme-preview ocean-preview">
+                    <div class="preview-sidebar"></div>
+                    <div class="preview-content">
+                      <div class="preview-bar"></div>
+                      <div class="preview-card"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Ocean Blue</span>
+                    <span class="theme-desc">Deep ocean with cyan highlights</span>
+                  </div>
+                  <div class="theme-check">✓</div>
+                </div>
+                <div class="theme-card" data-theme="rose-gold" onclick="setTheme('rose-gold', this)">
+                  <div class="theme-preview rose-preview">
+                    <div class="preview-sidebar"></div>
+                    <div class="preview-content">
+                      <div class="preview-bar"></div>
+                      <div class="preview-card"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Rose Gold</span>
+                    <span class="theme-desc">Warm rose with gold shimmer</span>
+                  </div>
+                  <div class="theme-check">✓</div>
+                </div>
+                <div class="theme-card" data-theme="forest-green" onclick="setTheme('forest-green', this)">
+                  <div class="theme-preview forest-preview">
+                    <div class="preview-sidebar"></div>
+                    <div class="preview-content">
+                      <div class="preview-bar"></div>
+                      <div class="preview-card"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Forest Green</span>
+                    <span class="theme-desc">Nature-inspired deep greens</span>
+                  </div>
+                  <div class="theme-check">✓</div>
+                </div>
+                <div class="theme-card" data-theme="purple-haze" onclick="setTheme('purple-haze', this)">
+                  <div class="theme-preview purple-preview">
+                    <div class="preview-sidebar"></div>
+                    <div class="preview-content">
+                      <div class="preview-bar"></div>
+                      <div class="preview-card"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Purple Haze</span>
+                    <span class="theme-desc">Royal purple with violet glow</span>
+                  </div>
+                  <div class="theme-check">✓</div>
+                </div>
+                <div class="theme-card" data-theme="light-clean" onclick="setTheme('light-clean', this)">
+                  <div class="theme-preview light-preview">
+                    <div class="preview-sidebar"></div>
+                    <div class="preview-content">
+                      <div class="preview-bar"></div>
+                      <div class="preview-card"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Light Clean</span>
+                    <span class="theme-desc">Crisp white with blue accents</span>
+                  </div>
+                  <div class="theme-check">✓</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Security Panel -->
+            <div class="settings-panel hidden" id="settings-security">
+              <h3 class="settings-panel-title">Security</h3>
+              <div class="settings-form">
+                <div class="settings-field">
+                  <label>Current Password</label>
+                  <input type="password" id="sec-current-pass" class="settings-input" placeholder="Enter current password" />
+                </div>
+                <div class="settings-field">
+                  <label>New Password</label>
+                  <input type="password" id="sec-new-pass" class="settings-input" placeholder="Enter new password" />
+                </div>
+                <div class="settings-field">
+                  <label>Confirm New Password</label>
+                  <input type="password" id="sec-confirm-pass" class="settings-input" placeholder="Confirm new password" />
+                </div>
+                <button class="btn-primary" onclick="changePassword()">Update Password</button>
+                <div class="error-msg hidden" id="pass-error"></div>
+                <div class="success-msg hidden" id="pass-success">✅ Password updated!</div>
+              </div>
+              <div class="settings-divider"></div>
+              <h4 class="settings-sub-title">Two-Factor Authentication</h4>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Enable 2FA</div>
+                  <div class="toggle-desc">Add an extra layer of security to your account</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-2fa" onchange="saveSetting('2fa', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <h4 class="settings-sub-title" style="margin-top:24px">Active Sessions</h4>
+              <div class="session-card">
+                <div class="session-info">
+                  <div class="session-device">💻 Windows PC — Chrome</div>
+                  <div class="session-time">Current session · Active now</div>
+                </div>
+                <span class="session-badge current">Current</span>
+              </div>
+            </div>
+
+            <!-- Privacy Panel -->
+            <div class="settings-panel hidden" id="settings-privacy">
+              <h3 class="settings-panel-title">Privacy</h3>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Profile Visibility</div>
+                  <div class="toggle-desc">Make your profile visible to others</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-profile-vis" checked onchange="saveSetting('profileVisible', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Task Sharing</div>
+                  <div class="toggle-desc">Allow others to view shared tasks</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-task-share" onchange="saveSetting('taskShare', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Analytics</div>
+                  <div class="toggle-desc">Help improve EasyDo by sharing usage data</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-analytics" checked onchange="saveSetting('analytics', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-divider"></div>
+              <div class="danger-zone">
+                <h4 class="settings-sub-title danger">⚠️ Danger Zone</h4>
+                <button class="btn-danger" onclick="confirmDeleteAccount()">Delete My Account</button>
+              </div>
+            </div>
+
+            <!-- Notifications Panel -->
+            <div class="settings-panel hidden" id="settings-notifications">
+              <h3 class="settings-panel-title">Notifications</h3>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Task Reminders</div>
+                  <div class="toggle-desc">Get notified before tasks are due</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-reminders" checked onchange="saveSetting('reminders', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Daily Summary</div>
+                  <div class="toggle-desc">Receive a daily task summary</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-summary" onchange="saveSetting('dailySummary', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-setting">
+                <div class="toggle-info">
+                  <div class="toggle-label">Achievement Alerts</div>
+                  <div class="toggle-desc">Celebrate when you complete milestones</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-achievements" checked onchange="saveSetting('achievements', this.checked)" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- About Panel -->
+            <div class="settings-panel hidden" id="settings-about">
+              <h3 class="settings-panel-title">About EasyDo</h3>
+              <div class="about-card glass-card">
+                <div class="about-logo">
+                  <div class="logo-icon large">✓</div>
+                  <span class="logo-text large">EasyDo</span>
+                </div>
+                <p class="about-desc">EasyDo is a premium task management application designed to help you stay organized, productive, and focused. Built with elegance and efficiency in mind.</p>
+                <div class="about-meta">
+                  <div class="about-meta-item"><span>Version</span><strong>2.0.0</strong></div>
+                  <div class="about-meta-item"><span>Build</span><strong>2026.06</strong></div>
+                  <div class="about-meta-item"><span>License</span><strong>MIT</strong></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════ MODALS ══════════════════ -->
+
+  <!-- Add/Edit Task Modal -->
+  <div class="modal-overlay hidden" id="task-modal-overlay" onclick="closeTaskModal(event)">
+    <div class="modal glass-card" id="task-modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="task-modal-title">Add New Task</h3>
+        <button class="modal-close" onclick="closeTaskModal()">✕</button>
+      </div>
+      <form class="modal-form" onsubmit="saveTask(event)">
+        <input type="hidden" id="task-edit-id" value="" />
+        <div class="modal-field">
+          <label>Task Title *</label>
+          <input type="text" id="task-title" class="settings-input" placeholder="What needs to be done?" required />
+        </div>
+        <div class="modal-field">
+          <label>Description</label>
+          <textarea id="task-desc" class="settings-input" rows="3" placeholder="Add more details..."></textarea>
+        </div>
+        <div class="modal-row">
+          <div class="modal-field">
+            <label>Due Date</label>
+            <input type="date" id="task-due" class="settings-input" />
+          </div>
+          <div class="modal-field">
+            <label>Category</label>
+            <select id="task-category" class="settings-input">
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+              <option value="health">Health</option>
+              <option value="shopping">Shopping</option>
+              <option value="study">Study</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label>Priority</label>
+          <div class="priority-select-row">
+            <label class="priority-radio">
+              <input type="radio" name="task-priority" value="normal" checked /> Normal
+            </label>
+            <label class="priority-radio high">
+              <input type="radio" name="task-priority" value="high" /> ⭐ High Priority
+            </label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeTaskModal()">Cancel</button>
+          <button type="submit" class="btn-primary" id="task-save-btn">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div class="modal-overlay hidden" id="confirm-overlay">
+    <div class="modal confirm-modal glass-card">
+      <div class="confirm-icon" id="confirm-icon">🗑️</div>
+      <h3 class="confirm-title" id="confirm-title">Are you sure?</h3>
+      <p class="confirm-msg" id="confirm-msg">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeConfirm()">Cancel</button>
+        <button class="btn-danger" id="confirm-ok-btn" onclick="executeConfirm()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
